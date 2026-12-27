@@ -441,8 +441,9 @@ def test_snp_consensus_falls_back_for_non_latin1(tmp_path):
     ("<DEL>,A", "0/2", "A", (2,)),
     ("A,<NON_REF>", "0/2", "C", ()),
     ("A,<NON_REF>", "0/0", "C", ()),
-    ("*", "1/1", "*", (2,)),
-    ("*,A", "1/1", "*", (2,)),
+    ("*", "1/1", "C", ()),
+    ("*,A", "1/1", "C", ()),
+    ("*,A", "0/2", "A", (2,)),
     ("*,<NON_REF>", "1/1", "C", ()),
     ("a", "1/1", "C", ()),
     ("a,<NON_REF>", "1/1", "C", ()),
@@ -452,3 +453,11 @@ def test_snp_consensus_falls_back_for_non_latin1(tmp_path):
 def test_snp_mode_symbolic_alt(overlap_variants, alt, gt, base, sites):
     with overlap_variants([(2, "C", alt)], gt=gt, as_raw=True, indels=False) as fasta:
         assert (fasta["chr"][1:2], fasta["chr"].variant_sites) == (base, sites)
+
+
+@pytest.mark.parametrize("indels", [False, True])
+def test_spanning_deletion_allele_is_not_applied(overlap_variants, indels):
+    with overlap_variants([(2, "C", "T,*"), (6, "C", "G,*")], gt="0/2",
+                          as_raw=True, indels=indels) as fasta:
+        assert fasta["chr"][:8] == "ACGTACGT"
+        assert fasta.get_seq("chr", 1, 8, rc=True) == "ACGTACGT"

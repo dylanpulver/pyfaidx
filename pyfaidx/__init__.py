@@ -1562,7 +1562,10 @@ class FastaVariant(Fasta):
             ):
                 allele_index = self._called_alt_index(sample)
                 if allele_index:
-                    yield record.POS, str(record.ALT[allele_index - 1])
+                    alt = str(record.ALT[allele_index - 1])
+                    # '*' marks a deletion upstream: there is no base to apply.
+                    if alt != '*':
+                        yield record.POS, alt
 
     def _get_seq_snps(self, name, start, end):
         """Historical SNP-only consensus path used when indels are disabled."""
